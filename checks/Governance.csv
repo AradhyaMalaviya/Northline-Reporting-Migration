@@ -1,0 +1,11 @@
+Control,Owner,Observed,Expected,Result
+Snapshot change count,Data steward,0,0,PASS
+Orphan dimension keys,Data steward,0,0,PASS
+Unique order IDs,Operations,0,0,PASS
+Invalid order values,Finance,0,0,PASS
+Unaccounted raw rows,Operations,0,0,PASS
+Unrecognized statuses,Operations,0,0,PASS
+Complete reporting months,Finance,24,24,PASS
+Unexplained revenue difference,Finance,0,0,PASS
+Customer data column whitelist,Data steward,"['CustomerID', 'Region']","['CustomerID', 'Region']",PASS
+Distinct passing KPI cells,BI analyst,192,192,PASS

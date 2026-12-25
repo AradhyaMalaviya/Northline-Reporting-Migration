@@ -1,0 +1,13 @@
+EVALUATE
+SELECTCOLUMNS(
+    ADDCOLUMNS(VALUES('Period'[Month]),
+        "_Revenue", [Revenue],
+        "_Profit", [Profit],
+        "_Orders", [Orders],
+        "_Buyers", [Buyers],
+        "_Retained", [Retained],
+        "_Margin", [Margin],
+        "_Growth", [Growth],
+        "_Retention", [Retention]),
+    "Month", 'Period'[Month], "Revenue", [_Revenue], "Profit", [_Profit], "Orders", [_Orders], "Buyers", [_Buyers], "Retained", [_Retained], "Margin", [_Margin], "Growth", [_Growth], "Retention", [_Retention])
+ORDER BY [Month]

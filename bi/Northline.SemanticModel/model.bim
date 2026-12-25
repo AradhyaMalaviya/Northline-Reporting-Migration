@@ -1,0 +1,294 @@
+{
+  "name": "Northline",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "Period",
+        "columns": [
+          {
+            "name": "PeriodID",
+            "dataType": "int64",
+            "sourceColumn": "PeriodID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Month",
+            "dataType": "string",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Period",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\deepa\\Downloads\\data analyst projects\\data\\Period.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"PeriodID\", Int64.Type}, {\"Month\", type text}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Product",
+        "columns": [
+          {
+            "name": "ProductID",
+            "dataType": "string",
+            "sourceColumn": "ProductID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "sourceColumn": "Category",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Product",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\deepa\\Downloads\\data analyst projects\\data\\Product.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"ProductID\", type text}, {\"Category\", type text}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Customer",
+        "columns": [
+          {
+            "name": "CustomerID",
+            "dataType": "string",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Customer",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\deepa\\Downloads\\data analyst projects\\data\\Customer.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"CustomerID\", type text}, {\"Region\", type text}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Sales",
+        "columns": [
+          {
+            "name": "OrderID",
+            "dataType": "string",
+            "sourceColumn": "OrderID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "PeriodID",
+            "dataType": "int64",
+            "sourceColumn": "PeriodID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "CustomerID",
+            "dataType": "string",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ProductID",
+            "dataType": "string",
+            "sourceColumn": "ProductID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Units",
+            "dataType": "int64",
+            "sourceColumn": "Units",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "RevenueAmount",
+            "dataType": "int64",
+            "sourceColumn": "RevenueAmount",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ProfitAmount",
+            "dataType": "int64",
+            "sourceColumn": "ProfitAmount",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\deepa\\Downloads\\data analyst projects\\data\\Raw.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"OrderID\", type text}, {\"PeriodID\", Int64.Type}, {\"CustomerID\", type text}, {\"ProductID\", type text}, {\"Units\", Int64.Type}, {\"Price\", Int64.Type}, {\"Cost\", Int64.Type}, {\"Status\", type text}}, \"en-US\"),",
+                "    Clean = Table.TransformColumns(Typed, {{\"OrderID\", Text.Trim, type text}, {\"Status\", each Text.Upper(Text.Trim(_)), type text}, {\"ProductID\", each Text.Upper(Text.Trim(_)), type text}, {\"CustomerID\", each Text.Upper(Text.Trim(_)), type text}}),",
+                "    UniqueRows = Table.Distinct(Clean),",
+                "    Checked = if Table.RowCount(UniqueRows) = Table.RowCount(Table.Distinct(UniqueRows, {\"OrderID\"})) then UniqueRows else error \"Conflicting order IDs\",",
+                "    Paid = Table.SelectRows(Checked, each [Status] = \"PAID\"),",
+                "    Net = Table.AddColumn(Paid, \"RevenueAmount\", each [Units]*[Price], Int64.Type),",
+                "    Gross = Table.AddColumn(Net, \"ProfitAmount\", each [Units]*([Price]-[Cost]), Int64.Type),",
+                "    Output = Table.RemoveColumns(Gross, {\"Price\",\"Cost\",\"Status\"})",
+                "in Output"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Revenue",
+            "expression": [
+              "SUM(Sales[RevenueAmount])"
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Profit",
+            "expression": [
+              "SUM(Sales[ProfitAmount])"
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Orders",
+            "expression": [
+              "COUNTROWS(Sales)"
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Buyers",
+            "expression": [
+              "DISTINCTCOUNT(Sales[CustomerID])"
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Margin",
+            "expression": [
+              "DIVIDE([Profit], [Revenue])"
+            ],
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Prior Revenue",
+            "expression": [
+              "VAR m = MAX('Period'[PeriodID])",
+              "RETURN IF(HASONEVALUE('Period'[PeriodID]), CALCULATE([Revenue], FILTER(ALL('Period'), 'Period'[PeriodID] = m - 1)))"
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Prior Buyers",
+            "expression": [
+              "VAR m = MAX('Period'[PeriodID])",
+              "RETURN IF(HASONEVALUE('Period'[PeriodID]), CALCULATE([Buyers], FILTER(ALL('Period'), 'Period'[PeriodID] = m - 1)))"
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Retained",
+            "expression": [
+              "VAR m = MAX('Period'[PeriodID])",
+              "VAR previousSet = CALCULATETABLE(VALUES(Sales[CustomerID]), FILTER(ALL('Period'), 'Period'[PeriodID] = m - 1))",
+              "RETURN IF(HASONEVALUE('Period'[PeriodID]), 0 + COUNTROWS(INTERSECT(VALUES(Sales[CustomerID]), previousSet)))"
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Growth",
+            "expression": [
+              "DIVIDE([Revenue] - [Prior Revenue], [Prior Revenue])"
+            ],
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Retention",
+            "expression": [
+              "DIVIDE([Retained], [Prior Buyers])"
+            ],
+            "formatString": "0.00%;(0.00%);0.00%"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Sales_Period",
+        "fromTable": "Sales",
+        "fromColumn": "PeriodID",
+        "toTable": "Period",
+        "toColumn": "PeriodID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Sales_Product",
+        "fromTable": "Sales",
+        "fromColumn": "ProductID",
+        "toTable": "Product",
+        "toColumn": "ProductID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Sales_Customer",
+        "fromTable": "Sales",
+        "fromColumn": "CustomerID",
+        "toTable": "Customer",
+        "toColumn": "CustomerID",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ]
+  }
+}
