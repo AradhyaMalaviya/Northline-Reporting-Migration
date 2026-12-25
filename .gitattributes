@@ -1,0 +1,2 @@
+# Preserve exact input and evidence bytes for the lineage manifest.
+* -text whitespace=cr-at-eol

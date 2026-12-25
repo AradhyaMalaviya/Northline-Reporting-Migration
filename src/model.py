@@ -1,6 +1,9 @@
 import json, csv
 from pathlib import Path
-root=Path('data').resolve()
+root=Path('data')
+def folder_parameter(path):
+    value=str(path).rstrip('/\\').replace('"','""')
+    return f'"{value}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]'
 types={'PeriodID':'int64','Units':'int64','Revenue':'int64','Profit':'int64','Price':'int64','Cost':'int64'}
 measures={
 'Revenue':'SUM(Sales[RevenueAmount])',
@@ -22,7 +25,7 @@ def query(name):
     with (root/file).open() as f: cols=next(csv.reader(f))
     casting=', '.join('{"'+k+'", '+('Int64.Type' if k in types else 'type text')+'}' for k in cols)
     expr=f"""let
-    Source = Csv.Document(File.Contents("{root / file}"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {{"\\", "/"}}) & "\\{file}"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     Typed = Table.TransformColumnTypes(Headers, {{{casting}}}, "en-US")"""
     if name!='Sales':return expr+'\nin Typed',cols
@@ -35,7 +38,9 @@ def query(name):
     Gross = Table.AddColumn(Net, "ProfitAmount", each [Units]*([Price]-[Cost]), Int64.Type),
     Output = Table.RemoveColumns(Gross, {"Price","Cost","Status"})
 in Output""".replace('Table.IsDistinct(UniqueRows, {"OrderID"})','Table.RowCount(UniqueRows) = Table.RowCount(Table.Distinct(UniqueRows, {"OrderID"}))'),cols[:5]+['RevenueAmount','ProfitAmount']
-def export():
+def export(folder=r'C:\Northline\data'):
+    parameter=folder_parameter(folder)
+    Path('bi/DataFolder.pq').write_text(parameter)
     tables=[];rels=[]
     folder=Path('bi/Northline.SemanticModel')
     folder.mkdir(exist_ok=True)
@@ -48,7 +53,7 @@ def export():
             tab['measures']=[dict(name=k,expression=v.splitlines(),formatString='0.00%;(0.00%);0.00%' if k in ['Margin','Retention','Growth'] else '#,0') for k,v in measures.items()]
         else:rels.append(dict(name='Sales_'+name,fromTable='Sales',fromColumn=cols[0],toTable=name,toColumn=cols[0],crossFilteringBehavior='oneDirection'))
         tables.append(tab)
-    model=dict(name='Northline',compatibilityLevel=1567,model=dict(culture='en-US',defaultPowerBIDataSourceVersion='powerBI_V3',tables=tables,relationships=rels))
+    model=dict(name='Northline',compatibilityLevel=1567,model=dict(culture='en-US',defaultPowerBIDataSourceVersion='powerBI_V3',expressions=[dict(name='DataFolder',kind='m',expression=parameter)],tables=tables,relationships=rels))
     (folder/'model.bim').write_text(json.dumps(model,indent=2))
     metrics=['Revenue','Profit','Orders','Buyers','Retained','Margin','Growth','Retention']
     dax="""EVALUATE
@@ -58,4 +63,8 @@ SELECTCOLUMNS(
     "Month", 'Period'[Month], """+', '.join(f'"{k}", [_{k}]' for k in metrics)+""")
 ORDER BY [Month]"""
     Path('bi/Reconcile.dax').write_text(dax)
-if __name__=='__main__':export()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--local',action='store_true',help='Point Desktop to this checkout instead of the portable default')
+    export(root.resolve() if parser.parse_args().local else r'C:\Northline\data')

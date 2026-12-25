@@ -28,7 +28,14 @@ def visual(i,kind,title,x,y,w,h,**roles):
         query['sortDefinition']={'sort':[{'field':field('Month')['field'],'direction':'Ascending'}]}
     props={'title':[{'properties':{'show':lit('true'),'text':lit("'"+title+"'"),'fontColor':color('#FFFFFF'),'background':color('#153550' if i>2 else '#096B70'),'fontSize':lit('13D')}}],
            'background':[{'properties':{'show':lit('true'),'color':color('#FFFFFF'),'transparency':lit('0D')}}]}
-    part(f'pages/{pages[page]}/visuals/{name}/visual.json','visualContainer/2.1.0',name=name,position=dict(x=x,y=y,width=w,height=h,z=i*1000,tabOrder=i*1000),visual=dict(visualType=kind,query=query,visualContainerObjects=props,drillFilterOtherVisuals=True))
+    visualProps={}
+    if kind=='card':
+        visualProps={'labels':[{'properties':{'fontSize':lit('24D'),'labelDisplayUnits':lit('1D')}}],'categoryLabels':[{'properties':{'show':lit('false')}}]}
+    if kind=='slicer':
+        visualProps={'header':[{'properties':{'show':lit('false')}}]}
+    if kind=='lineChart':
+        visualProps={'valueAxis':[{'properties':{'showAxisTitle':lit('false')}}],'categoryAxis':[{'properties':{'showAxisTitle':lit('false')}}]}
+    part(f'pages/{pages[page]}/visuals/{name}/visual.json','visualContainer/2.1.0',name=name,position=dict(x=x,y=y,width=w,height=h,z=i*1000,tabOrder=i*1000),visual=dict(visualType=kind,objects=visualProps,query=query,visualContainerObjects=props,drillFilterOtherVisuals=True))
 for page,title in enumerate(['01   Revenue and profitability   |   INR','02   Customers and retention']):
     part(f'pages/{pages[page]}/page.json','page/2.0.0',name=pages[page],displayName=title,displayOption='FitToPage',width=1280,height=720,objects={'background':[{'properties':{'color':color('#ECF2F6'),'transparency':lit('0D')}}]})
     for i,k in enumerate(['Region','Category']):
@@ -40,6 +47,6 @@ for page,title in enumerate(['01   Revenue and profitability   |   INR','02   Cu
         visual(8,'clusteredBarChart','Profit by category',920,154,340,265,Category=['Category'],Y=['Profit'])
         visual(9,'columnChart','Revenue growth vs previous month',246,434,1014,266,Category=['Month'],Y=['Growth'])
     else:
-        visual(3,'lineChart','Active and returning buyers',246,20,1014,200,Category=['Month'],Y=['Buyers','Retained'])
-        visual(4,'columnChart','Share of prior buyers retained',246,234,1014,200,Category=['Month'],Y=['Retention'])
-        visual(5,'tableEx','Monthly detail   /   INR',246,448,1014,252,Values=['Month','Revenue','Profit','Orders','Buyers','Retained','Margin','Growth','Retention'])
+        visual(3,'lineChart','Active and returning buyers',246,20,1014,254,Category=['Month'],Y=['Buyers','Retained'])
+        visual(4,'columnChart','Share of prior buyers retained',246,288,1014,200,Category=['Month'],Y=['Retention'])
+        visual(5,'tableEx','Monthly detail   /   INR',246,502,1014,198,Values=['Month','Revenue','Profit','Orders','Buyers','Retained','Margin','Growth','Retention'])

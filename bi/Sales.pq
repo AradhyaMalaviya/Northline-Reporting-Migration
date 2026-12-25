@@ -1,5 +1,5 @@
 let
-    Source = Csv.Document(File.Contents("C:\Users\deepa\Downloads\data analyst projects\data\Raw.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {"\", "/"}) & "\Raw.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     Typed = Table.TransformColumnTypes(Headers, {{"OrderID", type text}, {"PeriodID", Int64.Type}, {"CustomerID", type text}, {"ProductID", type text}, {"Units", Int64.Type}, {"Price", Int64.Type}, {"Cost", Int64.Type}, {"Status", type text}}, "en-US"),
     Clean = Table.TransformColumns(Typed, {{"OrderID", Text.Trim, type text}, {"Status", each Text.Upper(Text.Trim(_)), type text}, {"ProductID", each Text.Upper(Text.Trim(_)), type text}, {"CustomerID", each Text.Upper(Text.Trim(_)), type text}}),

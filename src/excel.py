@@ -118,9 +118,9 @@ try:
     assert d.Range('B32').Value==m.Range('B2').Value and d.Range('J7').Text=='N/A'
     d.Range('C4').Value='2025-12';x.CalculateFull()
     save('checks/Excel.csv',m.Range('A1:I25').Value)
+    w.Queries.Add('DataFolder',Path('bi/DataFolder.pq').read_text())
     for dim in ['Period','Customer','Product','Sales']:
         w.Queries.Add('Source_'+dim,Path('bi/'+dim+'.pq').read_text())
     w.SaveAs(str(Path('Northline.xlsx').resolve()),51)
 finally:
     w.Close(False);x.Quit()
-

@@ -6,7 +6,9 @@ x=com.DispatchEx('Excel.Application')
 x.DisplayAlerts=False
 w=x.Workbooks.Add()
 try:
+    from model import folder_parameter
     w.Model.Initialize()
+    w.Queries.Add('DataFolder',folder_parameter(Path('data').resolve()))
     for tab in model['tables']:
         name=tab['name']
         w.Queries.Add(name,'\n'.join(tab['partitions'][0]['source']['expression']))
@@ -44,6 +46,7 @@ try:
     sh.Range('G9:I33').NumberFormat='0.00%'
     x.ActiveWindow.Zoom=85
     x.ActiveWindow.DisplayGridlines=False
+    w.Queries('DataFolder').Formula=Path('bi/DataFolder.pq').read_text()
     w.SaveAs(str(Path('PowerPivot.xlsx').resolve()),51)
 finally:
     w.Close(False);x.Quit()

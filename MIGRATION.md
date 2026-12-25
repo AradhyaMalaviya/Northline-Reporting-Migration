@@ -1,5 +1,11 @@
 # Migration runbook
 
+## Set the data location
+
+Extract the release and keep the four CSVs together. The default DataFolder parameter is `C:\Northline\data`. To use your own folder, select **Transform data > Edit parameters** in Power BI Desktop, set **DataFolder** to the full extracted data directory, apply changes and refresh. In Excel, edit the DataFolder query through **Data > Queries & Connections** in PowerPivot.xlsx before refreshing. The saved workbook has cached results. The four M queries use the same parameter within each application. Changing one workbook does not update the others.
+
+For a local development copy, `python src/model.py --local` writes the current checkout's data path to bi/DataFolder.pq and the embedded model parameter. Run `python src/model.py` to restore the distribution default before publishing. Changing the parameter changes the recorded file fingerprints. For an unchanged release, run governance checks before saving any local overrides.
+
 ## Source contract and model
 
 The grain is one single-product order, with a quantity of one or more. A feed with multiple lines per order needs a line key and distinct order counting before migration. The sample has 160 customers, four products, four regions and 24 consecutive periods. No actual transaction days, taxes, returns, marketing costs or customer acquisition dates are available.
@@ -58,9 +64,9 @@ python src/governance.py
 python src/review.py
 ```
 
-Archive Review.xlsx before opening a new review cycle. The review generator refuses to overwrite prior feedback. The acceptance script runs the locally built macro and tests a one-rupee difference in a read-only copy. See PORTFOLIO.md for macro controls and snapshot change handling. Stop on any error. The last step needs access to Microsoft's JSON schema host. Only use `python src/data.py --sample` to intentionally replace all input CSVs with the seeded fixture. The normal data command leaves source files unchanged. The optional template.mjs is the design source for template.xlsx and requires @oai/artifact-tool only if rebuilding that template.
+Archive Review.xlsx before opening a new review cycle. The review generator refuses to overwrite prior feedback. The acceptance script runs the locally built macro and tests a one-rupee difference in a read-only copy. See PORTFOLIO.md for macro controls and snapshot change handling. Stop on any error. The schema check needs access to Microsoft's JSON schema host. Only use `python src/data.py --sample` to intentionally replace all input CSVs with the seeded fixture. The normal data command leaves source files unchanged. The optional template.mjs is the design source for template.xlsx and requires @oai/artifact-tool only if rebuilding that template.
 
-1. The SQL step loads the four CSVs into SQLite with foreign keys enabled. Review Exceptions.csv, paid counts and Mix.csv. Query the snapshot with `SELECT * FROM Monthly ORDER BY Month;`.
+1. The SQLite step loads the four CSVs into SQLite with foreign keys enabled. Review Exceptions.csv, paid counts and Mix.csv. Query the snapshot with `SELECT * FROM Monthly ORDER BY Month;`.
 2. model.py produces the M files, model.bim including the measures, and Reconcile.dax. report.py produces two pages of visuals. Changing the M files alone does not edit the embedded model. Make durable changes in the generators.
 3. excel.py rebuilds the workbook from the SQL fact extract, adds dimension lookups, monthly SUMIFS and a binary customer activity matrix, creates native pivots and charts, and exports recalculated cells. Rebuild after changing sources. Refresh All alone does not replace this baseline.
 4. dax_test.py reads the M expressions and relationships from model.bim, imports the original CSV files through Power Query into a persistent Power Pivot model and registers ten measures. It runs the reconciliation query, writes Tabular.csv and saves PowerPivot.xlsx with a filterable model-backed PivotTable. This tests the calculation path independently of the worksheet formulas.

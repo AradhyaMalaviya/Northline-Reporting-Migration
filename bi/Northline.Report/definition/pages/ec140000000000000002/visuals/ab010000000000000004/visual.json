@@ -3,7 +3,7 @@
   "name": "ab010000000000000004",
   "position": {
     "x": 246,
-    "y": 234,
+    "y": 288,
     "width": 1014,
     "height": 200,
     "z": 4000,
@@ -11,6 +11,7 @@
   },
   "visual": {
     "visualType": "columnChart",
+    "objects": {},
     "query": {
       "queryState": {
         "Category": {

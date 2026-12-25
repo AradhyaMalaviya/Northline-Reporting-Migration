@@ -11,6 +11,7 @@
   },
   "visual": {
     "visualType": "columnChart",
+    "objects": {},
     "query": {
       "queryState": {
         "Category": {

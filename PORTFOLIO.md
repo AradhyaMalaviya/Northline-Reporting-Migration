@@ -1,5 +1,7 @@
 # Northline | Reporting analyst demonstration
 
+[Dashboard gallery](README.md) | [Desktop evidence](checks/DesktopTest.md) | [SQLite schema and queries](sql/migrate.sql)
+
 A simulated retail reporting migration with synthetic data. There are no external participants or recorded business approvals. Use the workbook controls to demonstrate the analysis and review process.
 
 ## Five-minute walkthrough
@@ -12,8 +14,8 @@ A simulated retail reporting migration with synthetic data. There are no externa
 | Power Query | PowerPivot.xlsx → Data → Queries & Connections → Sales | Inspect type conversion, trimming, normalization, duplicate checks, paid filtering and calculated amounts. The four queries load the embedded model. |
 | Power Pivot and data modeling | PowerPivot.xlsx → Performance, Power Pivot → Manage | Inspect the model relationships, two report filters and ten stored DAX measures. Filter Region to North and compare total revenue against INR 2,927,193. Clear the filter. |
 | DAX | PowerPivot.xlsx → Retained, Retention and Growth | Explain how INTERSECT matches buyers while ALL removes the period filter and preserves region and product context. Compare January 2024 with December 2025. |
-| Power BI and dashboard development | bi/Northline.pbip | Desktop passed 192 comparisons and two filtered DAX checks. Demonstrate the executive and customer pages separately to confirm visual interactions. |
-| Reporting migration | MIGRATION.md and checks/Reconciliation.csv | Trace the independent SQL-to-Excel baseline and M-to-DAX target. Explain the exact whole-rupee check and rate tolerance. |
+| Power BI and dashboard development | bi/Northline.pbip | Desktop passed 192 comparisons and two filtered DAX checks. Use the North slicer on both pages and click Seating in the profit chart to demonstrate cross-highlighting. |
+| Reporting migration | MIGRATION.md and checks/Reconciliation.csv | Trace the independent SQLite-to-Excel baseline and M-to-DAX target. Explain the exact whole-rupee check and rate tolerance. |
 | VBA and reporting automation | Close.xlsm and src/Reporting.bas | Run the close check described below. Show the first exception, decision and timestamp log. |
 | Data governance | checks/Governance.csv, checks/Lineage.csv, Review.xlsx → Controls | Trace order exclusions, referential integrity, sensitive-field minimization and snapshot changes. |
 | Stakeholder engagement and collaboration | Review.xlsx → Acceptance and the workshop below | Facilitate a requirements discussion, collect comments and evidence, assign rework and review the release decision. This is a prepared simulation. |
@@ -28,14 +30,14 @@ For a controlled failure, use a disposable copy of Close.xlsm and add INR 1 to i
 
 ## Simulated requirements workshop
 
-**Purpose** — Decide whether finance can retire the monthly spreadsheet. Invite the finance controller, CRM lead, operations lead, BI owner, data steward and sponsor. Circulate the KPI definitions, exception counts and pending visual review before review.
+**Purpose** — Decide whether finance can retire the monthly spreadsheet. Invite the finance controller, CRM lead, operations lead, BI owner, data steward and sponsor. Circulate the KPI definitions, exception counts and technical test evidence before review.
 
 | Time | Facilitator question | Evidence and decision to capture |
 | --- | --- | --- |
 | 0–5 min | Which orders should appear in the close? | Follow one excluded ID from Raw to Exceptions. Ask operations to validate the status rule. |
 | 5–10 min | What should retention measure? | Compare the two denominators below. Ask CRM to confirm the cohort definition. |
 | 10–15 min | Which totals must match before cutover? | Run the VBA check, inspect the 192 comparisons and agree how to handle rounding and blanks. |
-| 15–20 min | What would stop release? | Assign any rework, request Desktop evidence, name the fallback owner and schedule the parallel close. |
+| 15–20 min | What would stop release? | Assign any rework, review Desktop evidence, name the fallback owner and schedule the parallel close. |
 
 ### Design decisions for review
 
@@ -50,7 +52,7 @@ Use the blue columns in Review.xlsx for the decision, reviewer and feedback or e
 
 ### Management update for the simulated review
 
-December revenue fell 24.28% from November to INR 511,450. Of the 109 customers active in November, 69 returned in December. The sample deliberately increases holiday volume, so use a year-over-year comparison before attributing the decline to a retention issue. Finance can review the Excel and DAX totals now. Keep the existing workbook in parallel until the BI owner confirms visual behavior and the sponsor records acceptance.
+December revenue fell 24.28% from November to INR 511,450. Of the 109 customers active in November, 69 returned in December. The sample deliberately increases holiday volume, so use a year-over-year comparison before attributing the decline to a retention issue. Finance can review the Excel and DAX totals now. Keep the existing workbook in parallel until the BI owner accepts the technical results and the sponsor records acceptance.
 
 ## Control ownership and distribution
 
@@ -60,8 +62,8 @@ Lineage.csv fingerprints the source extracts, transformations, model, VBA and co
 
 ## Resume wording
 
-**Retail Reporting Migration | Excel, VBA, SQL, Power Query, Power Pivot, Power BI, DAX**
+**Retail Reporting Migration | Excel, VBA, SQLite, Power Query, Power Pivot, Power BI, DAX**
 
 - Built a retail reporting migration prototype with 3,132 synthetic source rows, two interactive PivotCharts and a four-table Power Pivot model with ten DAX measures.
-- Automated 192 monthly KPI comparisons across SQL, Excel and the Microsoft Tabular engine. Tested a VBA exception log with an injected INR 1 discrepancy.
+- Automated 192 monthly KPI comparisons across SQLite, Excel, Power Pivot and Power BI Desktop. Tested a VBA exception log with an injected INR 1 discrepancy.
 - Designed a two-page Power BI report project, implemented ten data governance checks and prepared a seven-item stakeholder acceptance workflow for a simulated cutover.

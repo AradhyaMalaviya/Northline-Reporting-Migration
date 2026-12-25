@@ -4,6 +4,13 @@
   "model": {
     "culture": "en-US",
     "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "DataFolder",
+        "kind": "m",
+        "expression": "\"C:\\Northline\\data\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
     "tables": [
       {
         "name": "Period",
@@ -31,7 +38,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(File.Contents(\"C:\\Users\\deepa\\Downloads\\data analyst projects\\data\\Period.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {\"\\\", \"/\"}) & \"\\Period.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
                 "    Typed = Table.TransformColumnTypes(Headers, {{\"PeriodID\", Int64.Type}, {\"Month\", type text}}, \"en-US\")",
                 "in Typed"
@@ -66,7 +73,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(File.Contents(\"C:\\Users\\deepa\\Downloads\\data analyst projects\\data\\Product.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {\"\\\", \"/\"}) & \"\\Product.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
                 "    Typed = Table.TransformColumnTypes(Headers, {{\"ProductID\", type text}, {\"Category\", type text}}, \"en-US\")",
                 "in Typed"
@@ -101,7 +108,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(File.Contents(\"C:\\Users\\deepa\\Downloads\\data analyst projects\\data\\Customer.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {\"\\\", \"/\"}) & \"\\Customer.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
                 "    Typed = Table.TransformColumnTypes(Headers, {{\"CustomerID\", type text}, {\"Region\", type text}}, \"en-US\")",
                 "in Typed"
@@ -171,7 +178,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(File.Contents(\"C:\\Users\\deepa\\Downloads\\data analyst projects\\data\\Raw.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {\"\\\", \"/\"}) & \"\\Raw.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
                 "    Typed = Table.TransformColumnTypes(Headers, {{\"OrderID\", type text}, {\"PeriodID\", Int64.Type}, {\"CustomerID\", type text}, {\"ProductID\", type text}, {\"Units\", Int64.Type}, {\"Price\", Int64.Type}, {\"Cost\", Int64.Type}, {\"Status\", type text}}, \"en-US\"),",
                 "    Clean = Table.TransformColumns(Typed, {{\"OrderID\", Text.Trim, type text}, {\"Status\", each Text.Upper(Text.Trim(_)), type text}, {\"ProductID\", each Text.Upper(Text.Trim(_)), type text}, {\"CustomerID\", each Text.Upper(Text.Trim(_)), type text}}),",

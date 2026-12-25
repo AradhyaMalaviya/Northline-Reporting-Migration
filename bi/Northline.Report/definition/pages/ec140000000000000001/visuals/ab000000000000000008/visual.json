@@ -11,6 +11,7 @@
   },
   "visual": {
     "visualType": "clusteredBarChart",
+    "objects": {},
     "query": {
       "queryState": {
         "Category": {

@@ -3,14 +3,15 @@
   "name": "ab010000000000000005",
   "position": {
     "x": 246,
-    "y": 448,
+    "y": 502,
     "width": 1014,
-    "height": 252,
+    "height": 198,
     "z": 5000,
     "tabOrder": 5000
   },
   "visual": {
     "visualType": "tableEx",
+    "objects": {},
     "query": {
       "queryState": {
         "Values": {
